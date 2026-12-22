@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Image Deblending with Diffusion Models</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Training-free blind image deblending: recover two source images and the alpha map from a single blended image using pretrained diffusion priors. WACV 2027.">
+<meta name="description" content="Training-free blind image deblending: split one blend image into its two source images and the blending map α using frozen diffusion models. WACV 2027.">
 <meta property="og:title" content="Image Deblending with Diffusion Models">
-<meta property="og:description" content="Training-free blind deblending with text-guided latent diffusion and pixel-space refinement. WACV 2027.">
+<meta property="og:description" content="One blend. Two images back. Frozen diffusion models recover both sources and estimate the blending map. WACV 2027.">
 <meta property="og:image" content="static/img/teaser/input.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -314,16 +314,16 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
   </div>
 
   <div class="stage-band">
-    <div class="stage" id="stage" role="img" aria-label="A blended image of lemons and a cat separates into the two recovered source images and the recovered alpha map.">
+    <div class="stage" id="stage" role="img" aria-label="A blended image of lemons and a cat separates into the two recovered source images and the estimated blending map α.">
       <div class="layer m"><img src="static/img/teaser/input.webp" alt=""><img class="top" src="static/img/teaser/alpha_pred.webp" alt=""></div>
       <div class="layer r"><img src="static/img/teaser/input.webp" alt=""><img class="top" src="static/img/teaser/rec2.webp" alt=""></div>
       <div class="layer l"><img src="static/img/teaser/input.webp" alt=""><img class="top" src="static/img/teaser/rec1.webp" alt=""></div>
     </div>
     <div class="stage-labels" id="stage-labels">
-      <div><b class="x1">x̃¹ recovered</b>“Lemons on the shelf in the supermarket”</div>
-      <div style="text-align:center"><b>α̃ recovered</b>polynomial map, 6 parameters</div>
-      <div style="text-align:right"><b class="x2">x̃² recovered</b>“A tiger facing the camera”</div>
-      <p class="y-label"><b>y</b> the blended input, all we observe</p>
+      <div><b class="x1">Source 1, recovered</b>“Lemons on the shelf in the supermarket”</div>
+      <div style="text-align:center"><b>Blending map α, estimated</b>quadratic, 6 parameters</div>
+      <div style="text-align:right"><b class="x2">Source 2, recovered</b>“A tiger facing the camera”</div>
+      <p class="y-label"><b>y</b> the input blend, all we observe</p>
     </div>
     <div class="scrub">
       <button class="icon-btn" id="replay" type="button" aria-label="Replay separation"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg></button>
@@ -331,7 +331,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
       <input id="deblend-t" type="range" min="0" max="1000" value="1000" aria-label="Separation amount">
       <label for="deblend-t">separated</label>
     </div>
-    <p class="stage-caption">One blended image in, two images and the blending map out. Drag to separate. The method is given only <span class="mono">y</span> and one text prompt per source; it never sees the sources or the map.</p>
+    <p class="stage-caption">One blend. Two images back, with the blending map α. Drag to separate. The method is given only <span class="mono">y</span> and one text prompt per source; it never sees the true sources or map.</p>
   </div>
 </header>
 
@@ -342,22 +342,22 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
     <div class="idea">
       <svg class="glyph" viewBox="0 0 44 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="var(--src1)" opacity=".9"/><circle cx="30" cy="14" r="12" fill="var(--src2)" opacity=".75"/></svg>
       <h3>Two images from one prior</h3>
-      <p>Deblending becomes a joint inverse problem. Diffusion posterior sampling recovers both full source images and the alpha map together, from a single pretrained model.</p>
+      <p>Joint sampling: frozen diffusion priors reconstruct both sources together, consistent with the blend, and estimate the blending map α.</p>
     </div>
     <div class="idea">
       <svg class="glyph" viewBox="0 0 44 28" aria-hidden="true"><rect x="2" y="6" width="18" height="16" rx="3" fill="none" stroke="var(--src1)" stroke-width="2.5"/><rect x="24" y="6" width="18" height="16" rx="3" fill="none" stroke="var(--src2)" stroke-width="2.5"/><path d="M7 14h8M29 14h8" stroke="var(--ink-2)" stroke-width="2"/></svg>
       <h3>Prompts settle the ambiguity</h3>
-      <p>One blend has many valid splits. A short text prompt per source, used with cross-negative guidance, tells the sampler which content belongs where.</p>
+      <p>Deblending is ill-posed: many image pairs fit one blend, so an image prior must be used. Each source’s caption is the other’s negative prompt, which tells the sampler what belongs where.</p>
     </div>
     <div class="idea">
       <svg class="glyph" viewBox="0 0 44 28" aria-hidden="true"><g fill="var(--ink-2)"><rect x="2" y="8" width="12" height="12" opacity=".35"/></g><g fill="var(--ink)"><rect x="26" y="8" width="3" height="3"/><rect x="30" y="8" width="3" height="3" opacity=".6"/><rect x="34" y="8" width="3" height="3"/><rect x="26" y="12" width="3" height="3" opacity=".6"/><rect x="30" y="12" width="3" height="3"/><rect x="34" y="12" width="3" height="3" opacity=".6"/><rect x="26" y="16" width="3" height="3"/><rect x="30" y="16" width="3" height="3" opacity=".6"/><rect x="34" y="16" width="3" height="3"/></g><path d="M16 14h7" stroke="var(--ink-2)" stroke-width="2"/></svg>
       <h3>Coarse in latent space, fine in pixels</h3>
-      <p>Stable Diffusion separates the semantics at 512 × 512. A pixel-space ImageNet diffusion model then restores texture and removes VAE artifacts at 256 × 256.</p>
+      <p>Stable Diffusion separates the semantics at 512 × 512. A frozen pixel-space ImageNet diffusion model then restores texture and removes VAE artifacts at 256 × 256.</p>
     </div>
     <div class="idea">
       <svg class="glyph" viewBox="0 0 44 28" aria-hidden="true"><rect x="2" y="9" width="10" height="10" rx="2" fill="var(--rule)"/><rect x="17" y="5" width="10" height="18" rx="2" fill="var(--accent)"/><rect x="32" y="9" width="10" height="10" rx="2" fill="var(--rule)"/></svg>
       <h3>No training, no ground truth</h3>
-      <p>Nothing is fine-tuned. Three candidate decompositions are sampled and PickScore picks one, so the whole pipeline runs without any reference images.</p>
+      <p>The diffusion models stay frozen. Three candidates are sampled and PickScore picks one, so the whole pipeline runs without any reference images.</p>
     </div>
   </div>
 </section>
@@ -373,21 +373,21 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
   <div class="section-head">
     <span class="eyebrow">The forward model</span>
     <h2 id="fwd-h">Six numbers describe the blend</h2>
-    <p>The observed image is a per-pixel mix of two sources. Instead of a free value per pixel, which could encode edges, the alpha map is a smooth second-order polynomial over normalized coordinates. The sampler estimates these six coefficients along with the two images. Try them here on the teaser sources.</p>
+    <p>The blend y mixes two sources with a blending map α. A non-parametric α, with a free value per pixel, copies edges. Ours is parametric: a smooth 6-parameter quadratic polynomial, estimated at inference together with the two sources. Here <span style="white-space:nowrap">u, v ∈ [0, 1]</span> are pixel coordinates, origin top-left. Try the six parameters on the teaser sources.</p>
   </div>
   <div class="fwd">
     <div>
       <div class="formula" aria-label="Blending equation">
         y = α ⊙ <span class="x1">x¹</span> + (1 − α) ⊙ <span class="x2">x²</span><br>
-        α(ū, v̄) = <span class="v" data-c="0">a</span> + <span class="v" data-c="1">b</span>ū + <span class="v" data-c="2">c</span>v̄ + <span class="v" data-c="3">d</span>ūv̄ + <span class="v" data-c="4">e</span>ū² + <span class="v" data-c="5">f</span>v̄²
+        α(u, v) = <span class="v" data-c="0">a</span> + <span class="v" data-c="1">b</span>u + <span class="v" data-c="2">c</span>v + <span class="v" data-c="3">d</span>uv + <span class="v" data-c="4">e</span>u² + <span class="v" data-c="5">f</span>v²
       </div>
       <div class="sliders" id="sliders"></div>
-      <div class="presets" id="presets" role="group" aria-label="Alpha presets"></div>
+      <div class="presets" id="presets" role="group" aria-label="Blending map presets"></div>
     </div>
     <div>
       <div class="canvases">
-        <figure><canvas id="cv-alpha" width="256" height="256" aria-label="Alpha map"></canvas><figcaption>α map (white = <span class="x1">x¹</span>, clipped to [0, 1])</figcaption></figure>
-        <figure><canvas id="cv-blend" width="256" height="256" aria-label="Blended result"></canvas><figcaption>y, the blended image</figcaption></figure>
+        <figure><canvas id="cv-alpha" width="256" height="256" aria-label="Blending map alpha"></canvas><figcaption>blending map α (bright = more of <span class="x1">source 1</span>, clipped to [0, 1])</figcaption></figure>
+        <figure><canvas id="cv-blend" width="256" height="256" aria-label="Blended result"></canvas><figcaption>y, the blend</figcaption></figure>
       </div>
       <div class="srcpair">
         <figure><img src="static/img/teaser/src1.webp" alt="Source 1: lemons" width="56" height="56"><span class="cap"><span class="x1">x¹</span> source 1</span></figure>
@@ -402,16 +402,16 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
   <div class="section-head">
     <span class="eyebrow">Method</span>
     <h2 id="method-h">A two-stage, training-free pipeline</h2>
-    <p>Both stages run the same guided step: denoise each source, re-blend with α, and update both samples from the data-consistency gradient. Stage 1 also updates the α coefficients every k = 5 steps; Stage 2 keeps α fixed and uses no prompts.</p>
+    <p>Both stages run the same guided step: denoise each source, re-blend with α, and update both sources so the re-blend matches y. Stage 1 also updates the α parameters every k = 5 steps; Stage 2 keeps α fixed and uses no prompts.</p>
   </div>
   <figure class="plate" style="margin:0">
-    <img src="static/img/method.webp?v=2" alt="Top row: the blended image y and prompts enter Stage 1 in latent space, which runs from N seeds; PickScore selects one candidate pair, and Stage 2 in pixel space refines it with alpha fixed into the final sources and alpha map. Bottom row: the guided step shared by both stages, where each source is denoised, re-blended with the alpha map, and updated from the data-consistency gradient." width="2934" height="1489" loading="lazy">
+    <img src="static/img/method.webp?v=2" alt="Top row: the blended image y and prompts enter Stage 1 in latent space, which runs from N seeds; PickScore selects one candidate pair, and Stage 2 in pixel space refines it with alpha fixed into the final sources and blending map. Bottom row: the guided step shared by both stages, where each source is denoised, re-blended with the blending map, and updated so the re-blend matches y." width="2934" height="1489" loading="lazy">
   </figure>
   <ol class="steps">
-    <li><span class="n">01 · Initialize</span><h3>Start from the blend</h3><p>Encode y, duplicate it into two branches, and add noise to an intermediate step t<sub>s</sub>. The layout of the mixture survives while the branches diverge.</p></li>
-    <li><span class="n">02 · Stage 1</span><h3>Separate semantics</h3><p>Stable Diffusion v1.4 with cross-negative prompting: each branch uses its own prompt as positive and the other's as negative. Consistency with y is enforced in pixel space, and α is optimized alongside the sources.</p></li>
-    <li><span class="n">03 · Select</span><h3>Pick a candidate</h3><p>Three seeds give three decompositions. A permutation-invariant PickScore ranking against the prompts picks one, using no ground truth.</p></li>
-    <li><span class="n">04 · Stage 2</span><h3>Refine in pixels</h3><p>Re-noise the selected pair to t<sub>r</sub> &lt; t<sub>s</sub> and resample with a 256 × 256 ImageNet DDPM, unconditional and with α fixed, recovering texture and correcting VAE artifacts.</p></li>
+    <li><span class="n">01 · Initialize</span><h3>Start from the blend</h3><p>Encode y, duplicate it into two branches, and add noise to an intermediate step t<sub>s</sub>. The layout of the blend survives while the branches diverge.</p></li>
+    <li><span class="n">02 · Stage 1</span><h3>Separate semantics</h3><p>Frozen Stable Diffusion v1.4 with cross-negative prompts: each source’s caption is the other’s negative prompt. Consistency with the blend is enforced in pixel space, and α is estimated together with the sources.</p></li>
+    <li><span class="n">03 · Select</span><h3>Pick a candidate</h3><p>Three seeds give three candidates. A permutation-invariant PickScore ranking against the prompts picks one, using no ground truth.</p></li>
+    <li><span class="n">04 · Stage 2</span><h3>Refine in pixels</h3><p>Re-noise the selected pair to t<sub>r</sub> &lt; t<sub>s</sub> and resample with a frozen 256 × 256 ImageNet DDPM, unconditional and with α fixed, recovering texture and correcting VAE artifacts.</p></li>
   </ol>
   <p class="fact">The full pipeline takes about 50.6–71.0 minutes per input on one NVIDIA RTX 3090.</p>
 </section>
@@ -420,8 +420,8 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
 <section aria-labelledby="res-h">
   <div class="section-head">
     <span class="eyebrow">Qualitative results</span>
-    <h2 id="res-h">Compare against every baseline</h2>
-    <p>Pick a domain, a blending scenario and a pair. Press and hold any result to see the ground truth in its place.</p>
+    <h2 id="res-h">Against all baselines</h2>
+    <p>Pick a seen or held-out domain, one of the three blending scenarios, and a pair. Seen: image domains the baselines were trained on. Held out: domains they were not. Press and hold any result to see the ground truth in its place.</p>
   </div>
   <div class="controls">
     <div class="control"><span id="lab-dom">Domain</span><div class="seg" id="seg-dom" role="group" aria-labelledby="lab-dom"></div></div>
@@ -437,7 +437,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
   <div class="section-head">
     <span class="eyebrow">Ablation · text guidance</span>
     <h2 id="tg-h">Cross-negative prompts keep the sources apart</h2>
-    <p>Standard classifier-free guidance pulls each branch toward its prompt. Using the other source's prompt as the negative also pushes it away from the wrong content. Raise the guidance strength ω to compare the three strategies.</p>
+    <p>Standard classifier-free guidance pulls each branch toward its prompt. Using the other source’s caption as the negative prompt also pushes it away from the wrong content. Raise the guidance strength ω to compare the three strategies.</p>
   </div>
   <div class="controls">
     <div class="control"><span id="lab-tgp">Pair</span><div class="seg" id="seg-tgp" role="group" aria-labelledby="lab-tgp"></div></div>
@@ -470,8 +470,8 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
 <section aria-labelledby="tab-h">
   <div class="section-head">
     <span class="eyebrow">Quantitative results</span>
-    <h2 id="tab-h">Best on unseen domains, competitive on seen ones</h2>
-    <p>Fruits and Animals are the domains the supervised baselines were trained on; Vehicles and Flowers are held out. <span class="mono">TF</span> marks training-free methods. Ours and DoubleDIP each draw three candidates and select one with PickScore, without ground truth. The best value per column is underlined.</p>
+    <h2 id="tab-h">Best on held-out domains, competitive on seen ones</h2>
+    <p>Seen: image domains the baselines were trained on (Fruits, Animals). Held out: domains they were not (Vehicles, Flowers). LCD and GIP need a known α. Only ours uses text prompts. <span class="mono">TF</span> marks training-free methods. Ours and DoubleDIP each draw three candidates and select one with PickScore, without ground truth. The best value per column is underlined.</p>
   </div>
   <div class="controls">
     <div class="control"><span id="lab-tab">Blending scenario</span><div class="seg" id="seg-tab" role="group" aria-labelledby="lab-tab"></div></div>
@@ -593,7 +593,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
     const f = document.querySelector(".formula");
     const [a, b, c, d, e, g] = coef;
     const term = (v, s) => ` ${v >= 0 ? "+" : "−"} <span class="v">${Math.abs(v).toFixed(2)}</span>${s}`;
-    f.innerHTML = `y = α ⊙ <span class="x1">x¹</span> + (1 − α) ⊙ <span class="x2">x²</span><br>α(ū, v̄) = <span class="v">${a.toFixed(2)}</span>${term(b, "ū")}${term(c, "v̄")}${term(d, "ūv̄")}${term(e, "ū²")}${term(g, "v̄²")}`;
+    f.innerHTML = `y = α ⊙ <span class="x1">x¹</span> + (1 − α) ⊙ <span class="x2">x²</span><br>α(u, v) = <span class="v">${a.toFixed(2)}</span>${term(b, "u")}${term(c, "v")}${term(d, "uv")}${term(e, "u²")}${term(g, "v²")}`;
     const A = imgA.data, B = imgB.data;
     for (let y = 0; y < H; y++) {
       const v = y / (H - 1);
@@ -629,7 +629,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
       ["fruit-duck", "fruit", "duck", "Fruit × Duck"],
       ["strawberries-cat", "strawberries", "cat", "Strawberries × Cat"],
     ] },
-    unseen: { label: "Unseen · Vehicles × Flowers", pairs: [
+    unseen: { label: "Held out · Vehicles × Flowers", pairs: [
       ["lego-purple-flower", "lego", "purple-flower", "Lego × Purple flower"],
       ["gray-car-pink-flower", "gray-car", "pink-flower", "Gray car × Pink flower"],
       ["police-wflower", "police", "wflower", "Police car × White flower"],
@@ -691,10 +691,10 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
       for (const s of [s1, s2]) g.append(peekable(path(dir, s), path("ground_truth", s), `${name}, ${s}`, isOurs ? "ours" : ""));
     }
     $("res-note").textContent = res.sc === "ks"
-      ? "Known scalar: the blending weight is a single number given to every method."
+      ? "Known scalar α: the same α everywhere, and it is given."
       : res.sc === "us"
-        ? "Unknown scalar: one blending weight, which each method must estimate. LCD and GIP are evaluated only in the known-scalar setting."
-        : "Spatially varying: the blending weight changes across the image and must be estimated. LCD and GIP are evaluated only in the known-scalar setting.";
+        ? "Unknown scalar α: the same α everywhere, estimated with the sources. LCD and GIP only run with a known α."
+        : "Spatially varying α: α changes across the image and is estimated. LCD and GIP only run with a known α.";
   }
   segmented($("seg-dom"), Object.entries(DOMAINS).map(([k, v]) => [k, v.label]), res.dom, (v) => { res.dom = v; res.pair = 0; renderPairs(); renderGrid(); });
   segmented($("seg-sc"), SCEN, res.sc, (v) => { res.sc = v; renderPairs(); renderGrid(); });
@@ -754,7 +754,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
   renderTS();
 
   /* ---------- Table (Table 1 of the paper) ---------- */
-  // Columns: Fruits, Animals (seen) | Vehicles, Flowers (unseen); each PSNR↑ SSIM↑ LPIPS↓.
+  // Columns: Fruits, Animals (seen) | Vehicles, Flowers (held out); each PSNR↑ SSIM↑ LPIPS↓.
   const T = {
     ks: [
       ["DAD", false, [17.4659, .6177, .3421, 17.4190, .6464, .4258, 11.0882, .4320, .5035, 11.4455, .3870, .5221]],
@@ -783,7 +783,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
       const col = rows.map((r) => r[2][j]);
       return j % 3 === 2 ? Math.min(...col) : Math.max(...col);
     });
-    const doms = [["Fruits", "seen"], ["Animals", "seen"], ["Vehicles", "unseen"], ["Flowers", "unseen"]];
+    const doms = [["Fruits", "seen"], ["Animals", "seen"], ["Vehicles", "held out"], ["Flowers", "held out"]];
     let h = "<thead><tr><th rowspan=\"2\">Method</th>";
     for (const [d, s] of doms) h += `<th class="grp" colspan="3">${d}<span class="domain-tag">${s}</span></th>`;
     h += "</tr><tr>";
