@@ -305,7 +305,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
     </div>
     <nav class="links" aria-label="Paper resources">
       <!-- Replace "#" with the real URL; a "#" link renders as a dashed "soon" button. -->
-      <a class="btn" href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/pdf/2611.15760"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>Paper</a>
       <a class="btn" href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h10v11H3z"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>Supplementary</a>
       <a class="btn" href="https://github.com/DanBotchan/image-deblending-diffusion"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg>Code</a>
       <a class="btn" href="https://arxiv.org/abs/2611.15760"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 13.5l4-11 3 7 2-3 2 7"/></svg>arXiv</a>
@@ -405,7 +405,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 32px 48px; font-size:
     <p>Both stages run the same guided step: denoise each source, re-blend with α, and update both samples from the data-consistency gradient. Stage 1 also updates the α coefficients every k = 5 steps; Stage 2 keeps α fixed and uses no prompts.</p>
   </div>
   <figure class="plate" style="margin:0">
-    <img src="static/img/method.webp" alt="Top row: the blended image y and prompts enter Stage 1 in latent space, which runs from N seeds; PickScore selects one candidate pair, and Stage 2 in pixel space refines it with alpha fixed into the final sources and alpha map. Bottom row: the guided step shared by both stages, where each source is denoised, re-blended with the alpha map, and updated from the data-consistency gradient." width="2934" height="1489" loading="lazy">
+    <img src="static/img/method.webp?v=2" alt="Top row: the blended image y and prompts enter Stage 1 in latent space, which runs from N seeds; PickScore selects one candidate pair, and Stage 2 in pixel space refines it with alpha fixed into the final sources and alpha map. Bottom row: the guided step shared by both stages, where each source is denoised, re-blended with the alpha map, and updated from the data-consistency gradient." width="2934" height="1489" loading="lazy">
   </figure>
   <ol class="steps">
     <li><span class="n">01 · Initialize</span><h3>Start from the blend</h3><p>Encode y, duplicate it into two branches, and add noise to an intermediate step t<sub>s</sub>. The layout of the mixture survives while the branches diverge.</p></li>
